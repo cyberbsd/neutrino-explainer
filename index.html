@@ -529,8 +529,8 @@
         </p>
       </div>
       <div class="lang-group" role="group" aria-label="旁白與畫面語言切換">
-        <button id="langZhBtn" type="button" class="lang-btn active-zh" aria-pressed="true">🗣️ 華語</button>
-        <button id="langTaigiBtn" type="button" class="lang-btn" aria-pressed="false">🇹🇼 台語</button>
+        <button id="langZhBtn" type="button" class="lang-btn" aria-pressed="false">🗣️ 華語</button>
+        <button id="langTaigiBtn" type="button" class="lang-btn active-taigi" aria-pressed="true">🇹🇼 台語</button>
       </div>
     </header>
 
@@ -592,12 +592,12 @@
           <div class="btn-group">
             <button id="speedBtn" type="button" class="ctrl-btn" aria-label="切換播放速度">1.0x</button>
             <button id="ccBtn" type="button" class="ctrl-btn active" aria-pressed="true">字幕 開</button>
-            <button id="barLangBtn" type="button" class="ctrl-btn active" aria-label="切換華語或台語">🗣️ 華語</button>
-            <label id="taigiVoiceWrap" class="voice-pick hidden">台語語音
+            <button id="barLangBtn" type="button" class="ctrl-btn amber-active" aria-label="切換華語或台語">🇹🇼 台語</button>
+            <label id="taigiVoiceWrap" class="voice-pick">台語語音
               <select id="taigiVoiceSelect" aria-label="選擇台語語音版本">
                 <option value="new" selected>台語 A（OmniVoice）</option>
-                <option value="gsv">台語 B（GPT-SoVITS）</option>
                 <option value="old">舊版（Gemini）</option>
+                <option value="gsv">台語 B（GPT-SoVITS）</option>
               </select>
             </label>
             <button id="muteBtn" type="button" class="ctrl-btn" aria-pressed="false">🔊 旁白</button>
@@ -728,10 +728,10 @@
       <ul>
         <li><strong>華語</strong>：Google Gemini 語音（Kore）。</li>
         <li><strong>台語 A（預設）</strong>：<a href="https://huggingface.co/ga642381/OmniVoice-Taigi-SuiSiann" target="_blank" rel="noopener">OmniVoice-Taigi-SuiSiann</a>，由 ga642381 以 <a href="https://suisiann-dataset.ithuan.tw/" target="_blank" rel="noopener">SuíSiann 台灣媠聲資料集</a>（王秀容女士錄音）微調 <a href="https://github.com/k2-fsa/OmniVoice" target="_blank" rel="noopener">OmniVoice</a> 而成，以台羅拼音輸入。模型採 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-SA 4.0</a> 授權，本頁台語 A、B 音檔亦以相同條款釋出；內容不代表王秀容女士的立場。</li>
-        <li><strong>台語 B（試驗）</strong>：<a href="https://huggingface.co/KaedeTai/gpt-sovits-tw" target="_blank" rel="noopener">GPT-SoVITS 台語版</a>（KaedeTai，MIT 授權），先依規則算好變調再合成；參考聲音同樣取自 SuíSiann 資料集。此模型不支援英文，Fermi、DUNE 等英文名稱由 OmniVoice 合成後接入。</li>
         <li><strong>台語・舊版</strong>：Google Gemini 語音（Kore），非台語專用，口音不準，保留供比較。</li>
+        <li><strong>台語 B（試驗）</strong>：<a href="https://huggingface.co/KaedeTai/gpt-sovits-tw" target="_blank" rel="noopener">GPT-SoVITS 台語版</a>（KaedeTai，MIT 授權），先依規則算好變調再合成；參考聲音同樣取自 SuíSiann 資料集。此模型不支援英文，Fermi、DUNE 等英文名稱由 OmniVoice 合成後接入。</li>
       </ul>
-      <p>切換到「台語」後，可在播放列的「台語語音」選單切換三種聲音。</p>
+      <p>播放台語時，可在播放列的「台語語音」選單切換三種聲音。</p>
     </footer>
   </div>
 
@@ -759,7 +759,7 @@
     }
 
     const state = {
-      lang: "zh",
+      lang: "taigi",
       taigiVoice: "new",
       sceneIdx: 0,
       sceneTime: 0,
