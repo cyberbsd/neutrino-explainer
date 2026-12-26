@@ -10,6 +10,7 @@
 
 全部為 AI 合成語音。
 
-- 華語、台語舊版：Google Gemini 語音（Kore）
+- 華語：Google Gemini 語音，女聲 Kore（預設）、Aoede、Leda、Zephyr，男聲 Charon；後四種放在 `audio/`，選到才下載
+- 台語舊版：Google Gemini 語音（Kore）
 - 台語 A（預設）：[OmniVoice-Taigi-SuiSiann](https://huggingface.co/ga642381/OmniVoice-Taigi-SuiSiann)（CC BY-SA 4.0），以 [SuíSiann 台灣媠聲資料集](https://suisiann-dataset.ithuan.tw/)（王秀容女士錄音）訓練；台語 A、B 音檔以 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 釋出
 - 台語 B（試驗）：[GPT-SoVITS 台語版](https://huggingface.co/KaedeTai/gpt-sovits-tw)（KaedeTai，MIT），參考聲音取自 SuíSiann 資料集；英文名稱由 OmniVoice 合成後接入

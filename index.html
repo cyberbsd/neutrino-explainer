@@ -593,6 +593,15 @@
             <button id="speedBtn" type="button" class="ctrl-btn" aria-label="切換播放速度">1.0x</button>
             <button id="ccBtn" type="button" class="ctrl-btn active" aria-pressed="true">字幕 開</button>
             <button id="barLangBtn" type="button" class="ctrl-btn amber-active" aria-label="切換華語或台語">🇹🇼 台語</button>
+            <label id="zhVoiceWrap" class="voice-pick hidden">華語語音
+              <select id="zhVoiceSelect" aria-label="選擇華語語音">
+                <option value="zh" selected>女聲 1（Kore）</option>
+                <option value="zhAoede">女聲 2（Aoede，輕快）</option>
+                <option value="zhLeda">女聲 3（Leda，年輕）</option>
+                <option value="zhZephyr">女聲 4（Zephyr，明亮）</option>
+                <option value="zhCharon">男聲（Charon，沉穩）</option>
+              </select>
+            </label>
             <label id="taigiVoiceWrap" class="voice-pick">台語語音
               <select id="taigiVoiceSelect" aria-label="選擇台語語音版本">
                 <option value="new" selected>台語 A（OmniVoice）</option>
@@ -726,12 +735,12 @@
       <h2>旁白語音說明</h2>
       <p>本頁旁白皆為 AI 合成語音，不是真人錄音；台文與讀音尚未經母語者審訂。</p>
       <ul>
-        <li><strong>華語</strong>：Google Gemini 語音（Kore）。</li>
+        <li><strong>華語</strong>：Google Gemini 語音，可在播放列選擇：女聲 1（Kore）、女聲 2（Aoede，輕快）、女聲 3（Leda，年輕）、女聲 4（Zephyr，明亮）、男聲（Charon，沉穩）。</li>
         <li><strong>台語 A（預設）</strong>：<a href="https://huggingface.co/ga642381/OmniVoice-Taigi-SuiSiann" target="_blank" rel="noopener">OmniVoice-Taigi-SuiSiann</a>，由 ga642381 以 <a href="https://suisiann-dataset.ithuan.tw/" target="_blank" rel="noopener">SuíSiann 台灣媠聲資料集</a>（王秀容女士錄音）微調 <a href="https://github.com/k2-fsa/OmniVoice" target="_blank" rel="noopener">OmniVoice</a> 而成，以台羅拼音輸入。模型採 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-SA 4.0</a> 授權，本頁台語 A、B 音檔亦以相同條款釋出；內容不代表王秀容女士的立場。</li>
         <li><strong>台語・舊版</strong>：Google Gemini 語音（Kore），非台語專用，口音不準，保留供比較。</li>
         <li><strong>台語 B（試驗）</strong>：<a href="https://huggingface.co/KaedeTai/gpt-sovits-tw" target="_blank" rel="noopener">GPT-SoVITS 台語版</a>（KaedeTai，MIT 授權），先依規則算好變調再合成；參考聲音同樣取自 SuíSiann 資料集。此模型不支援英文，Fermi、DUNE 等英文名稱由 OmniVoice 合成後接入。</li>
       </ul>
-      <p>播放台語時，可在播放列的「台語語音」選單切換三種聲音。</p>
+      <p>播放時，可在播放列的「台語語音」或「華語語音」選單切換聲音。</p>
     </footer>
   </div>
 
@@ -754,13 +763,25 @@
         sc.cues[key] = sc.cues.taigi.map((c, k) => ({ start: b[k], end: b[k + 1], text: c.text }));
       });
     });
+    // Extra Mandarin voices: separate files, loaded only when chosen
+    const ZH_BOUNDS = {"zhAoede": [[0.0, 7.5, 15.3, 21.01, 30.43], [0.0, 10.58, 25.76, 30.47, 39.41], [0.0, 10.27, 21.02, 27.89, 37.01], [0.0, 8.54, 16.29, 27.02, 42.22], [0.0, 10.32, 23.41, 29.84, 39.22], [0.0, 10.72, 20.29, 28.08, 34.92]], "zhLeda": [[0.0, 6.8, 14.22, 18.96, 27.26], [0.0, 9.33, 22.43, 26.83, 34.22], [0.0, 9.85, 20.21, 26.53, 35.06], [0.0, 8.72, 16.75, 27.21, 41.71], [0.0, 10.88, 24.0, 29.84, 39.24], [0.0, 12.06, 20.81, 28.09, 34.82]], "zhZephyr": [[0.0, 7.1, 14.98, 20.26, 29.28], [0.0, 9.48, 22.55, 27.39, 34.82], [0.0, 9.3, 19.34, 25.82, 33.86], [0.0, 7.81, 15.5, 25.17, 38.83], [0.0, 10.55, 23.39, 29.52, 38.81], [0.0, 10.57, 19.61, 27.89, 34.7]], "zhCharon": [[0.0, 7.53, 16.29, 21.88, 32.06], [0.0, 10.43, 25.28, 30.49, 39.19], [0.0, 11.17, 22.83, 30.43, 39.67], [0.0, 8.74, 17.66, 29.12, 45.5], [0.0, 10.96, 24.36, 30.45, 40.68], [0.0, 11.98, 21.36, 29.46, 36.55]]};
+    Object.keys(ZH_BOUNDS).forEach((key) => {
+      AUDIO_TRACKS[key] = SCENES.map((_, i) => `audio/${key}_${i + 1}.mp3`);
+      SCENES.forEach((sc, i) => {
+        const b = ZH_BOUNDS[key][i];
+        sc.durations[key] = b[4];
+        sc.cues[key] = sc.cues.zh.map((c, k) => ({ start: b[k], end: b[k + 1], text: c.text }));
+      });
+    });
     function trackKey() {
+      if (state.lang === "zh") return state.zhVoice;
       return state.lang === "taigi" ? { new: "taigiNew", gsv: "taigiGsv", old: "taigi" }[state.taigiVoice] : state.lang;
     }
 
     const state = {
       lang: "taigi",
       taigiVoice: "new",
+      zhVoice: "zh",
       sceneIdx: 0,
       sceneTime: 0,
       isPlaying: false,
@@ -825,6 +846,8 @@
     const langZhBtn = document.getElementById("langZhBtn");
     const langTaigiBtn = document.getElementById("langTaigiBtn");
     const barLangBtn = document.getElementById("barLangBtn");
+    const zhVoiceWrap = document.getElementById("zhVoiceWrap");
+    const zhVoiceSelect = document.getElementById("zhVoiceSelect");
     const taigiVoiceWrap = document.getElementById("taigiVoiceWrap");
     const taigiVoiceSelect = document.getElementById("taigiVoiceSelect");
 
@@ -1040,6 +1063,11 @@
       switchTrack(() => { state.taigiVoice = v; });
     }
 
+    function setZhVoice(v) {
+      if (state.zhVoice === v) return;
+      switchTrack(() => { state.zhVoice = v; });
+    }
+
     function updateLangUI() {
       const isZh = state.lang === "zh";
       langZhBtn.className = isZh ? "lang-btn active-zh" : "lang-btn";
@@ -1050,6 +1078,8 @@
       barLangBtn.className = isZh ? "ctrl-btn active" : "ctrl-btn amber-active";
       taigiVoiceWrap.classList.toggle("hidden", isZh);
       taigiVoiceSelect.value = state.taigiVoice;
+      zhVoiceWrap.classList.toggle("hidden", !isZh);
+      zhVoiceSelect.value = state.zhVoice;
     }
 
     function updatePlayUI() {
@@ -1111,6 +1141,7 @@
     replayBtn.addEventListener("click", () => jumpToScene(0, true));
     langZhBtn.addEventListener("click", () => setLanguage("zh"));
     langTaigiBtn.addEventListener("click", () => setLanguage("taigi"));
+    zhVoiceSelect.addEventListener("change", () => setZhVoice(zhVoiceSelect.value));
     taigiVoiceSelect.addEventListener("change", () => setTaigiVoice(taigiVoiceSelect.value));
     barLangBtn.addEventListener("click", () => setLanguage(state.lang === "zh" ? "taigi" : "zh"));
 
