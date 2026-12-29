@@ -608,6 +608,7 @@
                 <option value="new">台語 A（OmniVoice）</option>
                 <option value="old">舊版（Gemini）</option>
                 <option value="gsv">台語 B（GPT-SoVITS）</option>
+                <option value="gem38">台語 C（Gemini 3.8）</option>
               </select>
             </label>
             <button id="muteBtn" type="button" class="ctrl-btn" aria-pressed="false">🔊 旁白</button>
@@ -741,6 +742,7 @@
         <li><strong>台語 A</strong>：<a href="https://huggingface.co/ga642381/OmniVoice-Taigi-SuiSiann" target="_blank" rel="noopener">OmniVoice-Taigi-SuiSiann</a>，由 ga642381 以 <a href="https://suisiann-dataset.ithuan.tw/" target="_blank" rel="noopener">SuíSiann 台灣媠聲資料集</a>（王秀容女士錄音）微調 <a href="https://github.com/k2-fsa/OmniVoice" target="_blank" rel="noopener">OmniVoice</a> 而成，以台羅拼音輸入。模型採 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-SA 4.0</a> 授權，本頁台語 A、B 音檔亦以相同條款釋出；內容不代表王秀容女士的立場。</li>
         <li><strong>台語・舊版</strong>：Google Gemini 語音（Kore），非台語專用，口音不準，保留供比較。</li>
         <li><strong>台語 B（試驗）</strong>：<a href="https://huggingface.co/KaedeTai/gpt-sovits-tw" target="_blank" rel="noopener">GPT-SoVITS 台語版</a>（KaedeTai，MIT 授權），先依規則算好變調再合成；參考聲音同樣取自 SuíSiann 資料集。此模型不支援英文，Fermi、DUNE 等英文名稱由 OmniVoice 合成後接入。</li>
+        <li><strong>台語 C（試驗）</strong>：Google Gemini 3.8 Flash TTS（Kore），直接以台羅拼音輸入；此模型的官方支援語言表未列出台語。</li>
       </ul>
       <p>播放時，可在播放列的「台語語音」或「華語語音」選單切換聲音。</p>
     </footer>
@@ -783,9 +785,17 @@
         sc.cues[key] = sc.cues.zh.map((c, k) => ({ start: b[k], end: b[k + 1], text: c.text }));
       });
     });
+    // Taiwanese C: separate files, loaded only when chosen
+    const GEM38_BOUNDS = [[0.0, 8.26, 18.43, 25.54, 36.59], [0.0, 13.41, 31.2, 38.09, 46.96], [0.0, 11.04, 23.12, 29.29, 40.39], [0.0, 10.25, 22.88, 37.95, 53.86], [0.0, 10.73, 24.31, 34.65, 47.25], [0.0, 13.52, 25.26, 34.78, 43.42]];
+    AUDIO_TRACKS.taigiGem38 = SCENES.map((_, i) => `audio/taigiGem38_${i + 1}.mp3`);
+    SCENES.forEach((sc, i) => {
+      const b = GEM38_BOUNDS[i];
+      sc.durations.taigiGem38 = b[4];
+      sc.cues.taigiGem38 = sc.cues.taigi.map((c, k) => ({ start: b[k], end: b[k + 1], text: c.text }));
+    });
     function trackKey() {
       if (state.lang === "zh") return state.zhVoice;
-      return state.lang === "taigi" ? { guahang: "taigiGuahang", new: "taigiNew", gsv: "taigiGsv", old: "taigi" }[state.taigiVoice] : state.lang;
+      return state.lang === "taigi" ? { guahang: "taigiGuahang", new: "taigiNew", gsv: "taigiGsv", old: "taigi", gem38: "taigiGem38" }[state.taigiVoice] : state.lang;
     }
 
     const state = {
